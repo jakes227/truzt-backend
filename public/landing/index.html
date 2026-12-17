@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TruZt  Escrow, right inside WhatsApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #08150F;
+    --bg-soft: #0F2620;
+    --panel: #123028;
+    --line: #1E3F35;
+    --paper: #F4F1E8;
+    --paper-dim: #C9C6BB;
+    --mint: #6CB544;
+    --mint-dim: #2A8F63;
+    --gold: #D8B65A;
+    --shadow: rgba(0,0,0,0.35);
+
+    --display: "Fraunces", serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--paper);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  a{color:inherit;}
+
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:26px 32px;
+    max-width:1120px;
+    margin:0 auto;
+  }
+  .logo{
+    font-family:var(--mono);
+    font-size:14px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--paper);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .logo::before{
+    content:"";
+    width:9px;
+    height:9px;
+    border-radius:2px;
+    background:var(--mint);
+    display:inline-block;
+  }
+  .nav-tag{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.08em;
+    color:var(--paper-dim);
+    border:1px solid #6CB544;
+    padding:6px 12px;
+    border-radius:100px;
+    text-decoration: none;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:56px 0 100px;
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:64px;
+    align-items:center;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--mint);
+    margin:0 0 22px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;
+    height:1px;
+    background:var(--mint);
+    display:inline-block;
+  }
+
+  h1{
+    font-family:var(--display);
+    font-optical-sizing:auto;
+    font-weight:500;
+    font-size:clamp(36px, 4.6vw, 60px);
+    line-height:1.06;
+    letter-spacing:-0.01em;
+    margin:0 0 26px;
+    color:var(--paper);
+  }
+
+  h1 em{
+    font-style:italic;
+    color:var(--mint);
+  }
+
+  .hero-sub{
+    font-size:17px;
+    line-height:1.65;
+    color:var(--paper-dim);
+    max-width:460px;
+    margin:0 0 34px;
+  }
+
+  .hero-meta{
+    display:flex;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+  .meta-item{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--paper-dim);
+    border-left:2px solid var(--mint-dim);
+    padding-left:12px;
+  }
+  .meta-item strong{
+    display:block;
+    font-family:var(--sans);
+    font-size:15px;
+    font-weight:600;
+    color:var(--paper);
+    margin-bottom:2px;
+  }
+
+  /* ---------- SIGNATURE: PHONE CHAT MOCK ---------- */
+  .phone-stage{
+    display:flex;
+    justify-content:center;
+    perspective:1400px;
+  }
+  .phone{
+    width:320px;
+    background:linear-gradient(180deg, #0E241D, #0A1A15);
+    border:1px solid var(--line);
+    border-radius:34px;
+    padding:14px;
+    box-shadow:0 40px 80px -30px var(--shadow), 0 0 0 1px rgba(255,255,255,0.02) inset;
+    transform:rotate(1.5deg);
+  }
+  .phone-notch{
+    width:70px;
+    height:5px;
+    background:var(--line);
+    border-radius:100px;
+    margin:0 auto 12px;
+  }
+  .phone-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:6px 8px 14px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:14px;
+  }
+  .phone-avatar{
+    width:34px; height:34px;
+    border-radius:50%;
+    background:var(--mint);
+    color:#08150F;
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .phone-head-text .name{font-size:14px;font-weight:600;}
+  .phone-head-text .status{font-size:11.5px;color:var(--mint);font-family:var(--mono);}
+
+  .chat{
+    height:340px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    justify-content:flex-end;
+    padding:4px 2px;
+  }
+
+  .bubble{
+    max-width:84%;
+    padding:9px 13px;
+    border-radius:14px;
+    font-size:13px;
+    line-height:1.45;
+    opacity:0;
+    transform:translateY(8px);
+    animation:rise 0.5s ease forwards;
+  }
+  .bubble .tag{
+    display:block;
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    opacity:0.6;
+    margin-bottom:3px;
+  }
+  .bubble.in{
+    align-self:flex-start;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-bottom-left-radius:4px;
+  }
+  .bubble.out{
+    align-self:flex-end;
+    background:var(--mint);
+    color:#08150F;
+    border-bottom-right-radius:4px;
+  }
+  .bubble.sys{
+    align-self:center;
+    background:none;
+    border:1px dashed var(--mint-dim);
+    color:var(--mint);
+    font-family:var(--mono);
+    font-size:11px;
+    text-align:center;
+  }
+
+  @keyframes rise{
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{
+    padding:96px 0;
+    border-top:1px solid var(--line);
+  }
+  .section-head{
+    max-width:600px;
+    margin:0 0 56px;
+  }
+  .section-head .eyebrow{color:var(--gold);}
+  .section-head .eyebrow::before{background:var(--gold);}
+  h2{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(28px, 3.2vw, 38px);
+    line-height:1.15;
+    margin:0 0 14px;
+  }
+  .section-head p{
+    font-size:16px;
+    line-height:1.6;
+    color:var(--paper-dim);
+    margin:0;
+  }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .step{
+    background:var(--bg);
+    padding:32px 26px 30px;
+    position:relative;
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .step.visible{opacity:1; transform:translateY(0);}
+  .step-num{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--mint);
+    letter-spacing:0.08em;
+  }
+  .step h3{
+    font-family:var(--sans);
+    font-size:16.5px;
+    font-weight:600;
+    margin:14px 0 10px;
+    color:var(--paper);
+  }
+  .step p{
+    font-size:13.8px;
+    line-height:1.6;
+    color:var(--paper-dim);
+    margin:0;
+  }
+  .step-line{
+    position:absolute;
+    top:0; left:0;
+    width:100%;
+    height:2px;
+    background:var(--mint);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform 0.7s ease;
+  }
+  .step.visible .step-line{transform:scaleX(1);}
+
+  @media (max-width:900px){
+    .steps{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:560px){
+    .steps{grid-template-columns:1fr;}
+  }
+
+  /* ---------- WHY / TRUST STRIP ---------- */
+  .trust-strip{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:40px;
+    margin-top:64px;
+  }
+  .trust-item{
+    border-left:2px solid var(--line);
+    padding-left:18px;
+  }
+  .trust-item strong{
+    display:block;
+    font-family:var(--display);
+    font-size:22px;
+    font-weight:500;
+    margin-bottom:6px;
+  }
+  .trust-item span{
+    font-size:13.5px;
+    color:var(--paper-dim);
+    line-height:1.55;
+  }
+  @media (max-width:760px){
+    .trust-strip{grid-template-columns:1fr;}
+
+    
+  }
+    /* ---------- FAQ -------- */
+    /* ---------- FAQ ---------- */
+
+.faq-list{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.faq-list details{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  transition:all .25s ease;
+}
+
+.faq-list details[open]{
+  border-color:var(--mint);
+}
+
+.faq-list summary{
+  list-style:none;
+  cursor:pointer;
+  padding:22px 24px;
+  font-weight:600;
+  font-size:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.faq-list summary::-webkit-details-marker{
+  display:none;
+}
+
+.faq-list summary::after{
+  content:"+";
+  color:var(--mint);
+  font-size:24px;
+  transition:.25s;
+}
+
+.faq-list details[open] summary::after{
+  content:"−";
+}
+
+.faq-list p,
+.faq-list ul{
+  margin:0;
+  padding:0 24px 22px;
+  color:var(--paper-dim);
+  line-height:1.7;
+  font-size:15px;
+}
+
+.faq-list ul{
+  padding-left:44px;
+}
+
+.faq-list li{
+  margin:8px 0;
+}
+
+/* =========================
+   PAYMENT PARTNERS
+========================= */
+
+.partners-section{
+    padding:80px 20px; 
+    border-top: 1px solid rgb(122, 102, 102);
+}
+
+.partners-section .section-tag{
+    display:inline-block;
+    margin-bottom:12px;
+    color:#0ea5e9;
+    font-weight:600;
+}
+
+.partners-section h2{
+    font-size:2rem;
+    margin-bottom:15px;
+}
+
+.partners-section p{
+    max-width:650px;
+    margin:0 auto 0px;
+    color:#666;
+    line-height:1.7;
+}
+
+.partners-logos{
+    display:flex;
+    justify-content:left;
+    align-items:left; 
+    width: 300px;
+    margin-left: -70px;
+    margin-top: -30px;
+}
+
+.partners-logos img{ 
+    transition:.3s ease;
+    filter:grayscale(10%);
+    opacity:.8;
+    width: 100%;
+    height: 100%; 
+
+}
+
+.partners-logos img:hover{
+    filter:none;
+    opacity:1;
+    transform:scale(1.05);
+}
+
+  /* ---------- CTA ---------- */
+  .cta-section{
+    border-top:1px solid var(--line);
+    padding:100px 0 120px;
+  }
+  .cta-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:64px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:40px;
+    flex-wrap:wrap;
+  }
+  .cta-card h2{margin:0 0 12px;}
+  .cta-card p{
+    color:var(--paper-dim);
+    font-size:15.5px;
+    max-width:420px;
+    margin:0;
+    line-height:1.6;
+  }
+  .cta-btn{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:15px;
+    background:var(--mint);
+    color:#08150F;
+    padding:16px 30px;
+    border-radius:100px;
+    border:none;
+    white-space:nowrap;
+    cursor:default;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .cta-btn::after{
+    content:"→";
+  }
+  .cta-note{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--paper-dim);
+    margin-top:14px;
+    letter-spacing:0.02em;
+  }
+
+  footer{
+    padding:36px 0 48px;
+    border-top:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  footer .logo{font-size:12.5px;}
+  footer .fine{
+    font-size:12.5px;
+    color:var(--paper-dim);
+  }
+
+  /* ---------- RESPONSIVE HERO ---------- */
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr; padding-top:24px;}
+    .phone-stage{order:-1; margin-bottom:8px;}
+    .hero-sub{max-width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">TruZt</div>
+  <!-- <div class="nav-tag">Escrow for WhatsApp deals</div> -->
+  <a href="https://wa.me/14699182834" target="_blank" class="nav-tag"  >Register as a Seller</a>
+</nav>
+
+<header class="wrap hero">
+  <div style="padding: 2px 20px;">
+    <p style="display: flex; gap: 6px">
+      <span class="eyebrow"><span class="span">TruZt</span>Builds</span> <span>●</span> 
+    <span style="text-transform: uppercase; font-size: 14px;">Loyal Customers</span>
+    </p>
+    <h1>Every transaction is held until <em>both sides</em> are sure.</h1>
+    <p class="hero-sub">
+   TruZt is the trust layer for commerce. We protect buyers and sellers by holding funds securely until both parties fulfill their obligations.
+    </p>
+    <div class="hero-meta">
+      <div class="meta-item"><strong>No new app</strong>Runs inside WhatsApp</div>
+      <div class="meta-item"><strong>Funds held</strong>Until delivery is confirmed</div>
+      <div class="meta-item"><strong>Payout</strong>Sent straight to seller's bank</div>
+    </div>
+  </div>
+
+  <div class="phone-stage">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-head">
+        <div class="phone-avatar">TZ</div>
+        <div class="phone-head-text">
+          <div class="name">TruZt</div>
+          <div class="status">● escrow active</div>
+        </div>
+      </div>
+      <div class="chat" id="chat"></div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>Four steps, all inside the chat.</h2>
+      <p>Nothing to install, nothing to switch to. The escrow is created,
+        funded, fulfilled and paid out in the same conversation the deal
+        was already happening in.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num">01</div>
+        <h3>Buyer creates the escrow</h3>
+        <p>The buyer describes the item, agrees a price, and pays TruZt directly  never the seller.</p>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num">02</div>
+        <h3>Seller is notified &amp; schedules delivery</h3>
+        <p>Once payment is confirmed and held, the seller is notified in-chat and sets a delivery date and time.</p>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num">03</div>
+        <h3>Buyer confirms the goods arrived</h3>
+        <p>After dispatch, the buyer just replies to say the item has been received  no forms, no dashboard.</p>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <div class="step-num">04</div>
+        <h3>Funds are released automatically</h3>
+        <p>That confirmation triggers the payout right away, and the seller's money is sent to their bank account.</p>
+      </div>
+    </div>
+
+    <div class="trust-strip">
+      <div class="trust-item">
+        <strong>Sellers are verified</strong>
+        <span>Every seller registers and is reviewed before they can receive escrow payments.</span>
+      </div>
+      <div class="trust-item">
+        <strong>Money doesn't move early</strong>
+        <span>Funds stay with TruZt until the buyer confirms delivery  never before.</span>
+      </div>
+      <div class="trust-item">
+        <strong>One thread, start to finish</strong>
+        <span>Payment, delivery updates, and confirmation all happen in the same WhatsApp conversation.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Frequently Asked Questions</p>
+      <h2>Everything you need to know.</h2>
+      <p>
+        Answers to the most common questions about using TruZt for secure
+        transactions.
+      </p>
+    </div>
+
+    <div class="faq-list">
+
+      <details>
+        <summary>What is TruZt?</summary>
+        <p>TruZt is a secure escrow platform that protects buyers and sellers by holding payments safely until agreed transaction terms are fulfilled.</p>
+      </details>
+
+      <details>
+        <summary>How does TruZt work?</summary>
+        <p>The buyer pays into TruZt. The seller delivers the goods or service. Once the buyer confirms satisfaction or the agreed conditions are met. TruZt releases the payment.</p>
+      </details>
+
+      <details>
+        <summary>Is my money safe?</summary>
+        <p>Yes. Your payment is securely held until the transaction is completed according to the agreed terms.</p>
+      </details>
+
+      <details>
+        <summary>Who pays the TruZt fee?</summary>
+        <p>The fee structure is displayed before the transaction starts. Depending on the transaction, the buyer, seller, or both parties can share the fee.</p>
+      </details>
+
+      <details>
+        <summary>What happens if there's a dispute?</summary>
+        <p>If there's a disagreement, TruZt reviews the evidence provided by both parties and resolves the dispute according to the agreed transaction terms.</p>
+      </details>
+
+      <details>
+        <summary>How long does it take to receive payment?</summary>
+        <p>Once the transaction is successfully completed and approved, payment is released according to TruZt's settlement timeline.</p>
+      </details>
+
+      <details>
+        <summary>Can I cancel a transaction?</summary>
+        <p>Yes, provided both parties agree and the transaction has not progressed beyond the applicable stage.</p>
+      </details>
+
+      <details>
+        <summary>What can I use TruZt for?</summary>
+        <ul>
+          <li>Buying and selling goods</li>
+          <li>Real estate deposits</li>
+          <li>Vehicle purchases</li>
+          <li>Freelance jobs</li>
+          <li>Social media transactions</li>
+          <li>Business contracts</li>
+          <li>High-value services</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Is TruZt only for businesses?</summary>
+        <p>No. Individuals, freelancers, SMEs, and large businesses can all use TruZt.</p>
+      </details>
+
+      <details>
+        <summary>What payment methods do you accept?</summary>
+        <p>TruZt supports secure online payments through trusted payment partners.</p>
+      </details>
+
+      <details>
+        <summary>Why should I use TruZt instead of paying directly?</summary>
+        <p>Direct payments rely on trust alone. TruZt adds a layer of protection by ensuring money is only released when both parties meet their agreed obligations.</p>
+      </details>
+
+      <details>
+        <summary>Do I need to download an app?</summary>
+        <p>No. TruZt is designed to make starting a secure transaction simple, including through familiar channels like WhatsApp and the web.</p>
+      </details>
+
+      <details>
+        <summary>Can sellers be verified?</summary>
+        <p>Yes. TruZt offers identity and business verification to help buyers transact with greater confidence.</p>
+      </details>
+
+      <details>
+        <summary>What happens if the buyer refuses to confirm delivery?</summary>
+        <p>TruZt investigates the transaction using the agreed terms and available evidence before making a decision.</p>
+      </details>
+
+      <details>
+        <summary>Is TruZt available across Africa?</summary>
+        <p>TruZt's vision is to become Africa's trusted transaction platform. Availability will expand as services are launched in additional markets.</p>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- =========================
+     OUR PAYMENT PARTNERS
+========================= -->
+<section class="partners-section"> 
+    <div class=" wrap">
+  <div class=" section-head">
+        <span class="eyebrow">Trusted Payments</span>
+
+        <h2>Our Payment Partners</h2>
+
+        <p>
+            TRUZT securely processes payments through trusted payment providers
+            to ensure fast, reliable, and secure transactions.
+        </p>
+
+        <div class="partners-logos">
+            <img src="flutterwave.png" alt="Flutterwave">
+            <img src="paystack.png" alt="Paystack">
+        </div>
+    </div>
+    </div>
+</section>
+
+<section class="cta-section">
+  <div class="wrap">
+    <div class="cta-card">
+      <div>
+        <h2>Buy and sell like you already do  just protected.</h2>
+        <p>TruZt is a secure escrow platform that protects buyers and sellers by holding payments safely until agreed transactions are successfully completed</p> 
+      </div>
+      <button class="cta-btn">
+        <a href="https://wa.me/14699182834" target="_blank" style="text-decoration: none;">Start a secure transaction</a>
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap" style="padding: 20px 10px;">
+  <div class="logo">TruZt</div>
+  <div class="fine">Escrow, held to the moment it's earned.</div>
+  <a href="https://wa.me/9161729605" target="_blank" style="text-decoration: none;">Built by Jerry Jakes</a>
+</footer>
+
+<script>
+  // ---------- Hero chat animation ----------
+  const messages = [
+    { side: "out", tag: "Buyer", text: "Escrow created  iPhone 13, ₦185,000" },
+    { side: "sys", tag: "", text: "Payment confirmed  held in escrow" },
+    { side: "in", tag: "Seller", text: "Delivery scheduled: Fri, 2:00 PM" },
+    { side: "out", tag: "Buyer", text: "Gotten goods ✅" },
+    { side: "sys", tag: "", text: "Funds released to seller" },
+  ];
+
+  const chatEl = document.getElementById("chat");
+  let i = 0;
+
+  function renderStep() {
+    chatEl.innerHTML = "";
+    for (let j = 0; j <= i; j++) {
+      const m = messages[j];
+      const div = document.createElement("div");
+      div.className = "bubble " + m.side;
+      div.style.animationDelay = "0s";
+      div.innerHTML = (m.tag ? `<span class="tag">${m.tag}</span>` : "") + m.text;
+      chatEl.appendChild(div);
+    }
+  }
+
+  function tick() {
+    renderStep();
+    i = (i + 1) % messages.length;
+  }
+
+  tick();
+  setInterval(tick, 1900);
+
+  // ---------- Step reveal on scroll ----------
+  const steps = document.querySelectorAll(".step");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) e.target.classList.add("visible");
+    });
+  }, { threshold: 0.25 });
+  steps.forEach((s) => io.observe(s));
+</script>
+
+</body>
+</html>

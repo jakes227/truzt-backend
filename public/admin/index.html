@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TRUZT Admin</title>
+<style>
+  :root {
+    --ink: #101725;
+    --ink-soft: #4b5568;
+    --paper: #f6f6f3;
+    --panel: #ffffff;
+    --line: #e4e2da;
+    --accent: #1f7a5c;
+    --accent-soft: #e6f2ec;
+    --amber: #a9720b;
+    --amber-soft: #fbf1de;
+    --red: #b3352c;
+    --red-soft: #fbeceb;
+    --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 40px 36px;
+  }
+
+  .brand {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .login-card h1 {
+    font-size: 22px;
+    margin: 0 0 28px 0;
+    font-weight: 600;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+
+  input[type="email"], input[type="password"], input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  button {
+    cursor: pointer;
+    font-family: var(--sans);
+    border: none;
+  }
+
+  .btn-primary {
+    width: 100%;
+    margin-top: 24px;
+    background: var(--ink);
+    color: white;
+    padding: 11px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover { background: #262f42; }
+
+  #login-error {
+    color: var(--red);
+    font-size: 13px;
+    margin-top: 14px;
+    display: none;
+  }
+
+  #app-screen { display: none; min-height: 100vh; }
+
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  header.topbar .brand { margin: 0; }
+
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+  .admin-name { font-size: 13px; color: var(--ink-soft); }
+
+  .logout-link {
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: none;
+    text-decoration: underline;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  .tab-btn {
+    background: none;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    border-bottom: 2px solid transparent;
+  }
+
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+  main { padding: 24px 28px 60px; max-width: 1200px; margin: 0 auto; }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar input[type="text"] { max-width: 280px; }
+
+  select {
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 13px;
+    background: var(--panel);
+    color: var(--ink);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: #fbfbf9;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .badge.pending, .badge.awaiting_payment, .badge.pending_seller_acceptance { background: var(--amber-soft); color: var(--amber); }
+  .badge.verified, .badge.completed, .badge.funds_held { background: var(--accent-soft); color: var(--accent); }
+  .badge.rejected, .badge.disputed, .badge.cancelled { background: var(--red-soft); color: var(--red); }
+  .badge.in_delivery { background: #eef0f7; color: #3d4a75; }
+  .badge.processing { background: var(--amber-soft); color: var(--amber); }
+  .badge.successful { background: var(--accent-soft); color: var(--accent); }
+  .badge.failed { background: var(--red-soft); color: var(--red); }
+  .badge.not_initiated { background: #f0f0ee; color: var(--ink-soft); }
+
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .btn-sm {
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .btn-sm:hover { border-color: var(--ink); }
+  .btn-sm.accent { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-sm.danger { background: var(--red); color: white; border-color: var(--red); }
+
+  .empty-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+    background: var(--panel);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+    max-width: 320px;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: var(--red); }
+
+  #drawer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 23, 37, 0.35);
+    z-index: 10;
+  }
+
+  #drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: 420px;
+    max-width: 92vw;
+    background: var(--panel);
+    box-shadow: -8px 0 30px rgba(16,23,37,0.12);
+    z-index: 11;
+    padding: 28px;
+    overflow-y: auto;
+  }
+
+  #drawer h2 { margin: 0 0 4px; font-size: 18px; }
+  #drawer .close-drawer { background: none; color: var(--ink-soft); font-size: 20px; float: right; }
+  #drawer dl { margin: 20px 0; }
+  #drawer dt { font-size: 11px; text-transform: uppercase; color: var(--ink-soft); margin-top: 12px; }
+  #drawer dd { margin: 2px 0 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="brand">TRUZT</div>
+    <h1>Admin sign in</h1>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input type="email" id="email" required autocomplete="username" />
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password" />
+      <button type="submit" class="btn-primary">Sign in</button>
+      <div id="login-error"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app-screen">
+  <header class="topbar">
+    <div class="brand">TRUZT ADMIN</div>
+    <div class="topbar-right">
+      <span class="admin-name" id="admin-name-label"></span>
+      <button class="logout-link" id="logout-btn">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="sellers">Sellers</button>
+    <button class="tab-btn" data-tab="transactions">Transactions</button>
+  </nav>
+
+  <main>
+    <section id="tab-sellers">
+      <div class="toolbar">
+        <input type="text" id="seller-search" placeholder="Search name, business, phone, email" />
+        <select id="seller-status-filter">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="verified">Verified</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div id="sellers-container"></div>
+    </section>
+
+    <section id="tab-transactions" style="display:none;">
+      <div class="toolbar">
+        <input type="text" id="tx-search" placeholder="Search ref, item, phone" />
+        <select id="tx-status-filter">
+          <option value="">All statuses</option>
+          <option value="pending_seller_acceptance">Pending seller acceptance</option>
+          <option value="awaiting_payment">Awaiting payment</option>
+          <option value="funds_held">Funds held</option>
+          <option value="in_delivery">In delivery</option>
+          <option value="disputed">Disputed / frozen</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div id="transactions-container"></div>
+    </section>
+  </main>
+</div>
+
+<div id="drawer-overlay"></div>
+<div id="drawer" style="display:none;"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const API_BASE_URL = window.location.origin.replace(/\/admin\/?$/, "") + "/api";
+
+  let TOKEN = localStorage.getItem("truzt_admin_token") || null;
+  let ADMIN = null;
+  try { ADMIN = JSON.parse(localStorage.getItem("truzt_admin_info") || "null"); } catch (e) {}
+
+  const loginScreen = document.getElementById("login-screen");
+  const appScreen = document.getElementById("app-screen");
+
+  function showToast(message, isError) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.className = "toast show" + (isError ? " error" : "");
+    setTimeout(() => { el.className = "toast"; }, 3200);
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.message || `Request failed (${response.status})`);
+    }
+    return data;
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function formatNaira(amount) {
+    return "₦" + Number(amount || 0).toLocaleString();
+  }
+
+  function formatDate(d) {
+    if (!d) return "—";
+    return new Date(d).toLocaleString();
+  }
+
+  function enterApp() {
+    loginScreen.style.display = "none";
+    appScreen.style.display = "block";
+    document.getElementById("admin-name-label").textContent = ADMIN ? `${ADMIN.name} (${ADMIN.email})` : "";
+    loadSellers();
+  }
+
+  function showLogin() {
+    loginScreen.style.display = "flex";
+    appScreen.style.display = "none";
+  }
+
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const errorEl = document.getElementById("login-error");
+    errorEl.style.display = "none";
+
+    try {
+      const data = await api("/auth/admin/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      TOKEN = data.token;
+      ADMIN = data.admin;
+      localStorage.setItem("truzt_admin_token", TOKEN);
+      localStorage.setItem("truzt_admin_info", JSON.stringify(ADMIN));
+      enterApp();
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = "block";
+    }
+  });
+
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    TOKEN = null;
+    ADMIN = null;
+    localStorage.removeItem("truzt_admin_token");
+    localStorage.removeItem("truzt_admin_info");
+    showLogin();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      document.getElementById("tab-sellers").style.display = tab === "sellers" ? "block" : "none";
+      document.getElementById("tab-transactions").style.display = tab === "transactions" ? "block" : "none";
+      if (tab === "sellers") loadSellers();
+      if (tab === "transactions") loadTransactions();
+    });
+  });
+
+  async function loadSellers() {
+    const container = document.getElementById("sellers-container");
+    container.innerHTML = `<div class="empty-state">Loading sellers…</div>`;
+
+    const search = document.getElementById("seller-search").value.trim();
+    const status = document.getElementById("seller-status-filter").value;
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+
+    try {
+      const data = await api(`/seller?${params.toString()}`);
+      renderSellers(data.sellers);
+    } catch (err) {
+      container.innerHTML = `<div class="empty-state">Couldn't load sellers: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function renderSellers(sellers) {
+    const container = document.getElementById("sellers-container");
+
+    if (!sellers.length) {
+      container.innerHTML = `<div class="empty-state">No sellers match this filter.</div>`;
+      return;
+    }
+
+    const rows = sellers.map((s) => `
+      <tr>
+        <td>
+          <div><strong>${escapeHtml(s.fullName)}</strong></div>
+          <div class="mono" style="color:var(--ink-soft)">${escapeHtml(s.businessName || "")}</div>
+        </td>
+        <td>${escapeHtml(s.phone)}<br><span style="color:var(--ink-soft)">${escapeHtml(s.email)}</span></td>
+        <td><span class="badge ${s.verificationStatus}">${escapeHtml(s.verificationStatus)}</span></td>
+        <td>${s.totalCompletedTransactions || 0} / ${s.totalTransactions || 0}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-sm" onclick="viewSeller('${s._id}')">View</button>
+            ${s.verificationStatus !== "verified" ? `<button class="btn-sm accent" onclick="setSellerStatus('${s._id}','verified')">Verify</button>` : ""}
+            ${s.verificationStatus !== "rejected" ? `<button class="btn-sm danger" onclick="rejectSellerPrompt('${s._id}')">Reject</button>` : ""}
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    container.innerHTML = `
+      <table>
+        <thead><tr><th>Seller</th><th>Contact</th><th>Status</th><th>Completed / Total</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById("seller-search").addEventListener("input", debounce(loadSellers, 350));
+  document.getElementById("seller-status-filter").addEventListener("change", loadSellers);
+
+  async function setSellerStatus(id, status, rejectionReason) {
+    try {
+      await api(`/seller/${id}/verification`, {
+        method: "PATCH",
+        body: JSON.stringify({ status, adminPhone: ADMIN?.email, rejectionReason }),
+      });
+      showToast(`Seller marked as ${status}`);
+      loadSellers();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  function rejectSellerPrompt(id) {
+    const reason = prompt("Reason for rejecting this seller (optional):");
+    if (reason === null) return;
+    setSellerStatus(id, "rejected", reason);
+  }
+
+  async function viewSeller(id) {
+    try {
+      const data = await api(`/seller/${id}`);
+      const s = data.seller;
+      const txs = data.transactions || [];
+      openDrawer(`
+        <button class="close-drawer" onclick="closeDrawer()">&times;</button>
+        <h2>${escapeHtml(s.fullName)}</h2>
+        <div style="color:var(--ink-soft); font-size:13px;">${escapeHtml(s.businessName || "")}</div>
+        <dl>
+          <dt>Status</dt><dd><span class="badge ${s.verificationStatus}">${escapeHtml(s.verificationStatus)}</span></dd>
+          <dt>Phone</dt><dd>${escapeHtml(s.phone)}</dd>
+          <dt>Email</dt><dd>${escapeHtml(s.email)}</dd>
+          <dt>Bank</dt><dd>${escapeHtml(s.bankName)} — ${escapeHtml(s.accountNumber)} (${escapeHtml(s.accountName)})</dd>
+          <dt>Business address</dt><dd>${escapeHtml(s.businessAddress || "—")}</dd>
+          <dt>CAC</dt><dd>${escapeHtml(s.businessCAC || "—")}</dd>
+          <dt>Joined</dt><dd>${formatDate(s.createdAt)}</dd>
+          <dt>Transactions (${txs.length})</dt>
+          <dd>
+            ${txs.length ? txs.map((t) => `
+              <div style="padding:8px 0; border-bottom:1px solid var(--line);">
+                <span class="mono">${escapeHtml(t.transactionId)}</span> — ${formatNaira(t.amount)}
+                <span class="badge ${t.status}">${escapeHtml(t.status)}</span>
+              </div>
+            `).join("") : "<em>No transactions yet.</em>"}
+          </dd>
+        </dl>
+      `);
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  async function loadTransactions() {
+    const container = document.getElementById("transactions-container");
+    container.innerHTML = `<div class="empty-state">Loading transactions…</div>`;
+
+    const search = document.getElementById("tx-search").value.trim();
+    const status = document.getElementById("tx-status-filter").value;
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+
+    try {
+      const data = await api(`/transactions?${params.toString()}`);
+      renderTransactions(data.transactions);
+    } catch (err) {
+      container.innerHTML = `<div class="empty-state">Couldn't load transactions: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function renderTransactions(transactions) {
+    const container = document.getElementById("transactions-container");
+
+    if (!transactions.length) {
+      container.innerHTML = `<div class="empty-state">No transactions match this filter.</div>`;
+      return;
+    }
+
+    const rows = transactions.map((t) => `
+      <tr>
+        <td class="mono">${escapeHtml(t.transactionId)}</td>
+        <td>${escapeHtml(t.itemDescription)}</td>
+        <td>${formatNaira(t.amount)}</td>
+        <td><span class="badge ${t.status}">${escapeHtml(t.status)}</span></td>
+        <td>${t.status === "completed" ? `<span class="badge ${t.transferStatus}">${escapeHtml(t.transferStatus || "not_initiated")}</span>` : "—"}</td>
+        <td>${escapeHtml(t.buyerPhone)} → ${escapeHtml(t.sellerPhone)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-sm" onclick="viewTransaction('${t.transactionId}')">View</button>
+            ${t.status === "disputed"
+              ? `<button class="btn-sm accent" onclick="unfreezeTx('${t.transactionId}')">Unfreeze</button>`
+              : (t.status !== "completed" && t.status !== "cancelled"
+                  ? `<button class="btn-sm danger" onclick="freezeTx('${t.transactionId}')">Freeze</button>`
+                  : "")}
+            ${t.paymentStatus === "paid" && t.status !== "completed"
+              ? `<button class="btn-sm accent" onclick="releaseTx('${t.transactionId}')">Release funds</button>`
+              : ""}
+            ${t.status === "completed" && t.transferStatus === "failed"
+              ? `<button class="btn-sm accent" onclick="retryPayout('${t.transactionId}')">Retry payout</button>`
+              : ""}
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    container.innerHTML = `
+      <table>
+        <thead><tr><th>Ref</th><th>Item</th><th>Amount</th><th>Status</th><th>Payout</th><th>Buyer → Seller</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById("tx-search").addEventListener("input", debounce(loadTransactions, 350));
+  document.getElementById("tx-status-filter").addEventListener("change", loadTransactions);
+
+  async function viewTransaction(transactionId) {
+    try {
+      const data = await api(`/transactions/${transactionId}`);
+      const t = data.transaction;
+      openDrawer(`
+        <button class="close-drawer" onclick="closeDrawer()">&times;</button>
+        <h2 class="mono" style="font-size:16px;">${escapeHtml(t.transactionId)}</h2>
+        <div style="color:var(--ink-soft); font-size:13px;">${escapeHtml(t.itemDescription)}</div>
+        <dl>
+          <dt>Status</dt><dd><span class="badge ${t.status}">${escapeHtml(t.status)}</span></dd>
+          <dt>Payment status</dt><dd>${escapeHtml(t.paymentStatus)}</dd>
+          <dt>Amount</dt><dd>${formatNaira(t.amount)} (fee ${formatNaira(t.platformFee)})</dd>
+          <dt>Buyer</dt><dd>${escapeHtml(t.buyerPhone)}</dd>
+          <dt>Seller</dt><dd>${escapeHtml(t.sellerPhone)}</dd>
+          <dt>Paid at</dt><dd>${formatDate(t.paidAt)}</dd>
+          <dt>Released at</dt><dd>${formatDate(t.releasedAt)}</dd>
+          <dt>Payout status</dt><dd><span class="badge ${t.transferStatus || "not_initiated"}">${escapeHtml(t.transferStatus || "not_initiated")}</span></dd>
+          <dt>Payout amount</dt><dd>${t.payoutAmount ? formatNaira(t.payoutAmount) : "—"}</dd>
+          ${t.transferFailureReason ? `<dt>Payout failure reason</dt><dd>${escapeHtml(t.transferFailureReason)}</dd>` : ""}
+          <dt>Created</dt><dd>${formatDate(t.createdAt)}</dd>
+        </dl>
+      `);
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  async function freezeTx(transactionId) {
+    if (!confirm(`Freeze transaction ${transactionId}? This pauses the escrow flow.`)) return;
+    try {
+      await api(`/transactions/${transactionId}/freeze`, { method: "POST" });
+      showToast("Transaction frozen");
+      loadTransactions();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  async function unfreezeTx(transactionId) {
+    try {
+      await api(`/transactions/${transactionId}/unfreeze`, { method: "POST" });
+      showToast("Transaction unfrozen");
+      loadTransactions();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  async function releaseTx(transactionId) {
+    if (!confirm(`Release escrow funds for ${transactionId} to the seller? This can't be undone.`)) return;
+    try {
+      await api(`/payments/admin/release`, {
+        method: "POST",
+        body: JSON.stringify({ transactionId }),
+      });
+      showToast("Funds released to seller");
+      loadTransactions();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  async function retryPayout(transactionId) {
+    if (!confirm(`Retry the bank transfer for ${transactionId}?`)) return;
+    try {
+      await api(`/payments/admin/retry-payout`, {
+        method: "POST",
+        body: JSON.stringify({ transactionId }),
+      });
+      showToast("Payout retry initiated");
+      loadTransactions();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  function openDrawer(html) {
+    document.getElementById("drawer").innerHTML = html;
+    document.getElementById("drawer").style.display = "block";
+    document.getElementById("drawer-overlay").style.display = "block";
+  }
+
+  function closeDrawer() {
+    document.getElementById("drawer").style.display = "none";
+    document.getElementById("drawer-overlay").style.display = "none";
+  }
+
+  document.getElementById("drawer-overlay").addEventListener("click", closeDrawer);
+
+  function debounce(fn, ms) {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  }
+
+  if (TOKEN && ADMIN) {
+    enterApp();
+  } else {
+    showLogin();
+  }
+</script>
+
+</body>
+</html>
